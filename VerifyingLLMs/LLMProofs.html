@@ -1,0 +1,468 @@
+<HTML>
+<HEAD>
+<TITLE>LLM Proofs</TITLE>
+<LINK REL="icon" HREF="Z.png" type="image/png">
+<META CHARSET="UTF-8">
+<SCRIPT type="text/javascript">
+  function hideshow(obj) {
+      var elem = document.getElementById(obj);
+      if (elem.style.display == 'block') {
+          elem.style.display = 'none';
+      } else if (elem.style.display == 'none') {
+          elem.style.display = 'block';
+      } else {
+          elem.style.display = 'none';
+      }
+  }
+
+  function hide(obj) {
+      var elem = document.getElementById(obj);
+      elem.style.display = 'none';
+  }
+
+  function show(obj) {
+      var elem = document.getElementById(obj);
+      elem.style.display = 'block';
+  }
+
+  var images = new Array();
+  images[0]     = new Image();
+  images[0].src = 'Riemann.png';
+  images[1]     = new Image();
+  images[1].src = 'ERefutation.png';
+  images[2]     = new Image();
+  images[2].src = 'TäljarizedProof.png';
+  images[3]     = new Image();
+  images[3].src = 'LLMProof.png';
+
+  function putImage (index) {
+      document.images['image'].src = images[index].src;
+  }
+</SCRIPT>
+</HEAD>
+<BODY>
+<HR><!-- -------------------------------------------------------------------------------------- -->
+<CENTER>
+<H1> LLM Proofs </H1>
+</CENTER>
+
+<A HREF="" onClick="putImage(0);return false;">
+<IMG NAME='image' SRC="Riemann.png" ALIGN=RIGHT WIDTH=33%>
+</A>
+
+<H3>The Problem</H3>
+<UL>
+<LI> A FOFified version of 
+     <A HREF="https://seetptp.tptp.org/file/TPTPWorld/TPTP/Problems/MSC/MSC005-1.p">
+     <TT>MSC005-1.p</TT></A>
+<LI> The <A HREF="" onClick="hideshow('problem');return false;">FOF problem</A>
+     <SPAN ID='problem' style="display:none">
+<PRE>
+fof(true_is_true,axiom,
+    value(truth,truth) ).
+
+fof(false_is_false,axiom,
+    value(falsity,falsity) ).
+
+fof(true_xor_true,axiom,
+    ! [X,Y] :
+      ( ~ value(X,truth)
+      | ~ value(Y,truth)
+      | value(xor(X,Y),falsity) ) ).
+
+fof(true_xor_false,axiom,
+    ! [X,Y] :
+      ( ~ value(X,truth)
+      | ~ value(Y,falsity)
+      | value(xor(X,Y),truth) ) ).
+
+fof(false_xor_true,axiom,
+    ! [X,Y] :
+      ( ~ value(X,falsity)
+      | ~ value(Y,truth)
+      | value(xor(X,Y),truth) ) ).
+
+fof(false_xor_false,axiom,
+    ! [X,Y] :
+      ( ~ value(X,falsity)
+      | ~ value(Y,falsity)
+      | value(xor(X,Y),falsity) ) ).
+
+fof(evaluate_expression,conjecture,
+    ? [Value] : value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),Value) ).
+</PRE>
+<LI> A <A HREF="" onClick="hideshow('erefutation');return false;">CNF refutation</A>
+     - <A HREF="" onClick="putImage(1);return false;">Refutation DAG</A>
+     <SPAN ID='erefutation' style="display:none">
+<PRE>
+fof(evaluate_expression,conjecture,
+    ? [X3] : value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),X3),
+    file('MSC00%=1.p',evaluate_expression) ).
+
+fof(false_xor_false,axiom,
+    ! [X1,X2] :
+      ( ~ value(X1,falsity)
+      | ~ value(X2,falsity)
+      | value(xor(X1,X2),falsity) ),
+    file('MSC00%=1.p',false_xor_false) ).
+
+fof(true_xor_true,axiom,
+    ! [X1,X2] :
+      ( ~ value(X1,truth)
+      | ~ value(X2,truth)
+      | value(xor(X1,X2),falsity) ),
+    file('MSC00%=1.p',true_xor_true) ).
+
+fof(false_is_false,axiom,
+    value(falsity,falsity),
+    file('MSC00%=1.p',false_is_false) ).
+
+fof(true_xor_false,axiom,
+    ! [X1,X2] :
+      ( ~ value(X1,truth)
+      | ~ value(X2,falsity)
+      | value(xor(X1,X2),truth) ),
+    file('MSC00%=1.p',true_xor_false) ).
+
+fof(true_is_true,axiom,
+    value(truth,truth),
+    file('MSC00%=1.p',true_is_true) ).
+
+fof(c_0_6,negated_conjecture,
+    ~ ? [X3] : value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),X3),
+    inference(assume_negation,[status(cth)],[evaluate_expression]) ).
+
+fof(c_0_7,plain,
+    ! [X1,X2] :
+      ( ~ value(X1,falsity)
+      | ~ value(X2,falsity)
+      | value(xor(X1,X2),falsity) ),
+    inference(fof_simplification,[status(thm)],[false_xor_false]) ).
+
+fof(c_0_8,negated_conjecture,
+    ! [X4] : ~ value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),X4),
+    inference(fof_nnf,[status(thm)],[inference(variable_rename,[status(thm)],[inference(fof_nnf,[status(thm)],[c_0_6])])]) ).
+
+fof(c_0_9,plain,
+    ! [X11,X12] :
+      ( ~ value(X11,falsity)
+      | ~ value(X12,falsity)
+      | value(xor(X11,X12),falsity) ),
+    inference(fof_nnf,[status(thm)],[inference(variable_rename,[status(thm)],[c_0_7])]) ).
+
+fof(c_0_10,plain,
+    ! [X1,X2] :
+      ( ~ value(X1,truth)
+      | ~ value(X2,truth)
+      | value(xor(X1,X2),falsity) ),
+    inference(fof_simplification,[status(thm)],[true_xor_true]) ).
+
+cnf(c_0_11,negated_conjecture,
+    ~ value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),X1),
+    inference(split_conjunct,[status(thm)],[c_0_8]) ).
+
+cnf(c_0_12,plain,
+    ( value(xor(X1,X2),falsity)
+    | ~ value(X1,falsity)
+    | ~ value(X2,falsity) ),
+    inference(split_conjunct,[status(thm)],[c_0_9]) ).
+
+cnf(c_0_13,plain,
+    value(falsity,falsity),
+    inference(split_conjunct,[status(thm)],[false_is_false]) ).
+
+fof(c_0_14,plain,
+    ! [X5,X6] :
+      ( ~ value(X5,truth)
+      | ~ value(X6,truth)
+      | value(xor(X5,X6),falsity) ),
+    inference(fof_nnf,[status(thm)],[inference(variable_rename,[status(thm)],[c_0_10])]) ).
+
+fof(c_0_15,plain,
+    ! [X1,X2] :
+      ( ~ value(X1,truth)
+      | ~ value(X2,falsity)
+      | value(xor(X1,X2),truth) ),
+    inference(fof_simplification,[status(thm)],[true_xor_false]) ).
+
+cnf(c_0_16,negated_conjecture,
+    ~ value(xor(xor(xor(truth,falsity),falsity),truth),falsity),
+    inference(cn,[status(thm)],[inference(rw,[status(thm)],[inference(spm,[status(thm)],[c_0_11,c_0_12]),c_0_13])]) ).
+
+cnf(c_0_17,plain,
+    ( value(xor(X1,X2),falsity)
+    | ~ value(X1,truth)
+    | ~ value(X2,truth) ),
+    inference(split_conjunct,[status(thm)],[c_0_14]) ).
+
+cnf(c_0_18,plain,
+    value(truth,truth),
+    inference(split_conjunct,[status(thm)],[true_is_true]) ).
+
+fof(c_0_19,plain,
+    ! [X7,X8] :
+      ( ~ value(X7,truth)
+      | ~ value(X8,falsity)
+      | value(xor(X7,X8),truth) ),
+    inference(fof_nnf,[status(thm)],[inference(variable_rename,[status(thm)],[c_0_15])]) ).
+
+cnf(c_0_20,negated_conjecture,
+    ~ value(xor(xor(truth,falsity),falsity),truth),
+    inference(cn,[status(thm)],[inference(rw,[status(thm)],[inference(spm,[status(thm)],[c_0_16,c_0_17]),c_0_18])]) ).
+
+cnf(c_0_21,plain,
+    ( value(xor(X1,X2),truth)
+    | ~ value(X1,truth)
+    | ~ value(X2,falsity) ),
+    inference(split_conjunct,[status(thm)],[c_0_19]) ).
+
+cnf(c_0_22,negated_conjecture,
+    ~ value(xor(truth,falsity),truth),
+    inference(cn,[status(thm)],[inference(rw,[status(thm)],[inference(spm,[status(thm)],[c_0_20,c_0_21]),c_0_13])]) ).
+
+cnf(c_0_23,negated_conjecture,
+    $false,
+    inference(cn,[status(thm)],[inference(rw,[status(thm)],[inference(rw,[status(thm)],[inference(spm,[status(thm)],[c_0_22,c_0_21]),c_0_13]),c_0_18])]),
+    [proof] ).
+</PRE>
+<LI> The <A HREF="" onClick="hideshow('täljarizedproof');return false;">Täljarized proof</A>
+     - <A HREF="" onClick="putImage(2);return false;">Täljarized DAG</A>
+     <SPAN ID='täljarizedproof' style="display:none">
+<PRE>
+fof(false_xor_false,axiom,
+    ! [X1,X2] :
+      ( ~ value(X1,falsity)
+      | ~ value(X2,falsity)
+      | value(xor(X1,X2),falsity) ),
+    file('MSC00%=1.p',false_xor_false) ).
+
+fof(true_xor_true,axiom,
+    ! [X1,X2] :
+      ( ~ value(X1,truth)
+      | ~ value(X2,truth)
+      | value(xor(X1,X2),falsity) ),
+    file('MSC00%=1.p',true_xor_true) ).
+
+fof(false_is_false,axiom,
+    value(falsity,falsity),
+    file('MSC00%=1.p',false_is_false) ).
+
+fof(true_xor_false,axiom,
+    ! [X1,X2] :
+      ( ~ value(X1,truth)
+      | ~ value(X2,falsity)
+      | value(xor(X1,X2),truth) ),
+    file('MSC00%=1.p',true_xor_false) ).
+
+fof(true_is_true,axiom,
+    value(truth,truth),
+    file('MSC00%=1.p',true_is_true) ).
+
+fof(s1,plain,
+    value(xor(truth,falsity),truth),
+    inference(mp,[status(thm)],[true_xor_false,true_is_true,false_is_false]) ).
+
+fof(s2,plain,
+    value(xor(xor(truth,falsity),falsity),truth),
+    inference(mp,[status(thm)],[true_xor_false,s1,false_is_false]) ).
+
+fof(s3,plain,
+    value(xor(xor(xor(truth,falsity),falsity),truth),falsity),
+    inference(mp,[status(thm)],[true_xor_true,s2,true_is_true]) ).
+
+fof(s4,plain,
+    value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),falsity),
+    inference(mp,[status(thm)],[false_xor_false,s3,false_is_false]) ).
+
+fof(evaluate_expression,theorem,
+    ? [X3] : value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),X3),
+    inference(conclude,[status(thm)],[s4]) ).
+</PRE>
+</UL>
+
+<H3>An LLM Proof</H3>
+<UL>
+<LI> The <A HREF="" onClick="hideshow('prompt');return false;">Prompt</A>
+     <SPAN ID='prompt' style="display:none">
+<PRE>
+Starting with the axioms below, reason forwards in FOF form to reach the conjecture below. 
+Each step must be a logical consequence of its parents. 
+Use the TPTP format for derivations described at https://pands.tptp.org/derivations. 
+Give the proof without Skolemization. 
+The inference names can be anything. 
+It cannot be one step directly from the axioms to the conclusion.
+<A HREF="" onClick="hideshow('problem');return false;">what's below</A>
+</PRE>
+<LI> The <A HREF="" onClick="hide('llmproofverified');hideshow('llmproof');return false;">Proof</A>
+     - <A HREF="" onClick="putImage(3);return false;">Proof DAG</A>
+     - <A HREF="" onClick="hide('llmproof');hideshow('llmproofverified');return false;">Verified</A>
+     <SPAN ID='llmproof' style="display:none">
+<PRE>
+%---- Axioms
+fof(true_is_true,axiom,
+    value(truth,truth) ).
+
+fof(false_is_false,axiom,
+    value(falsity,falsity) ).
+
+fof(true_xor_true,axiom,
+    ! [X,Y] :
+      ( ~ value(X,truth)
+      | ~ value(Y,truth)
+      | value(xor(X,Y),falsity) ) ).
+
+fof(true_xor_false,axiom,
+    ! [X,Y] :
+      ( ~ value(X,truth)
+      | ~ value(Y,falsity)
+      | value(xor(X,Y),truth) ) ).
+
+fof(false_xor_true,axiom,
+    ! [X,Y] :
+      ( ~ value(X,falsity)
+      | ~ value(Y,truth)
+      | value(xor(X,Y),truth) ) ).
+
+fof(false_xor_false,axiom,
+    ! [X,Y] :
+      ( ~ value(X,falsity)
+      | ~ value(Y,falsity)
+      | value(xor(X,Y),falsity) ) ).
+
+%---- Step 1: xor(truth,falsity) = truth
+fof(rule1,plain,
+    ( ~ value(truth,truth)
+    | ~ value(falsity,falsity)
+    | value(xor(truth,falsity),truth) ),
+    inference(forall_instantiation,[status(thm)],[true_xor_false]) ).
+
+fof(step1a,plain,
+    ( ~ value(falsity,falsity)
+    | value(xor(truth,falsity),truth) ),
+    inference(resolution,[status(thm)],[rule1,true_is_true]) ).
+
+fof(step1,plain,
+    value(xor(truth,falsity),truth),
+    inference(resolution,[status(thm)],[step1a,false_is_false]) ).
+
+%---- Step 2: xor(xor(truth,falsity),falsity) = truth
+fof(rule2,plain,
+    ( ~ value(xor(truth,falsity),truth)
+    | ~ value(falsity,falsity)
+    | value(xor(xor(truth,falsity),falsity),truth) ),
+    inference(forall_instantiation,[status(thm)],[true_xor_false]) ).
+
+fof(step2a,plain,
+    ( ~ value(falsity,falsity)
+    | value(xor(xor(truth,falsity),falsity),truth) ),
+    inference(resolution,[status(thm)],[rule2,step1]) ).
+
+fof(step2,plain,
+    value(xor(xor(truth,falsity),falsity),truth),
+    inference(resolution,[status(thm)],[step2a,false_is_false]) ).
+
+%---- Step 3: xor(xor(xor(truth,falsity),falsity),truth) = falsity
+fof(rule3,plain,
+    ( ~ value(xor(xor(truth,falsity),falsity),truth)
+    | ~ value(truth,truth)
+    | value(xor(xor(xor(truth,falsity),falsity),truth),falsity) ),
+    inference(forall_instantiation,[status(thm)],[true_xor_true]) ).
+
+fof(step3a,plain,
+    ( ~ value(truth,truth)
+    | value(xor(xor(xor(truth,falsity),falsity),truth),falsity) ),
+    inference(resolution,[status(thm)],[rule3,step2]) ).
+
+fof(step3,plain,
+    value(xor(xor(xor(truth,falsity),falsity),truth),falsity),
+    inference(resolution,[status(thm)],[step3a,true_is_true]) ).
+
+%---- Step 4: xor(xor(xor(xor(truth,falsity),falsity),truth),falsity) = truth
+fof(rule4,plain,
+    ( ~ value(xor(xor(xor(truth,falsity),falsity),truth),falsity)
+    | ~ value(falsity,falsity)
+    | value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),falsity) ),
+    inference(forall_instantiation,[status(thm)],[false_xor_false]) ).
+
+fof(step4a,plain,
+    ( ~ value(falsity,falsity)
+    | value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),falsity) ),
+    inference(resolution,[status(thm)],[rule4,step3]) ).
+
+fof(step4,plain,
+    value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),falsity),
+    inference(resolution,[status(thm)],[step4a,false_is_false]) ).
+
+%---- Step 5: Existential generalisation
+fof(evaluate_expression,conjecture,
+    ? [Value] : value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),Value),
+    inference(existential_generalization,[status(thm)],[step4]) ).
+</PRE>
+     </SPAN>
+     <SPAN ID='llmproofverified' style="display:none">
+<PRE>
+Run in plain GDV mode
+Running: /home/tptp/ServiceTools/GDV -T  -t 30 -r  /tmp/WTh2OKH4ul/SOT_e6jw4e
+ NOTICE: Checking the syntax of the derivation file /tmp/WTh2OKH4ul/SOT_e6jw4e
+ RESULT: SOT_e6jw4e - BNFParser---0.0 says Success - CPU = 0.00
+SUCCESS: Syntax of the derivation file /tmp/WTh2OKH4ul/SOT_e6jw4e is good
+ NOTICE: Reading the derivation file /tmp/WTh2OKH4ul/SOT_e6jw4e
+SUCCESS: Parsed the derivation file /tmp/WTh2OKH4ul/SOT_e6jw4e
+ NOTICE: Starting verification processes
+SUCCESS: Leaf axiom(_like) formulae are satisfiable
+SUCCESS: Generated trusted ASked formulae
+WARNING: No problem file, leaf verification will be incomplete
+SUCCESS: Derivation has unique formula names
+SUCCESS: All derived formulae have parents and inference information
+WARNING: No problem file, new symbol verification is incomplete
+SUCCESS: All new_symbols are really new
+WARNING: Took the first (not false) root 'false_xor_true' as the single derivation root
+SUCCESS: Derivation is acyclic
+SUCCESS: Assumptions are propagated
+SUCCESS: Assumptions are discharged
+ NOTICE: Took the conjecture evaluate_expression as the proved formula
+WARNING: No problem provided, cannot do full leaf verification
+SUCCESS: Leaves are verified
+ RESULT: rule1_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'rule1' is a thm of 'true_xor_false' 
+ RESULT: step1a_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'step1a' is a thm of 'rule1 true_is_true' 
+ RESULT: step1_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'step1' is a thm of 'step1a false_is_false' 
+ RESULT: rule2_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'rule2' is a thm of 'true_xor_false' 
+ RESULT: step2a_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'step2a' is a thm of 'rule2 step1' 
+ RESULT: step2_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'step2' is a thm of 'step2a false_is_false' 
+ RESULT: rule3_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'rule3' is a thm of 'true_xor_true' 
+ RESULT: step3a_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'step3a' is a thm of 'rule3 step2' 
+ RESULT: step3_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'step3' is a thm of 'step3a true_is_true' 
+ RESULT: rule4_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'rule4' is a thm of 'false_xor_false' 
+ RESULT: step4a_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'step4a' is a thm of 'rule4 step3' 
+ RESULT: step4_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'step4' is a thm of 'step4a false_is_false' 
+ RESULT: evaluate_expression_thm - E---3.5.1 says Theorem - CPU = 0.00
+SUCCESS: 'evaluate_expression' is a thm of 'step4' 
+SUCCESS: Derived formulae are verified
+SUCCESS: Verified
+% SZS status VerifiedGood
+</PRE>
+     </SPAN>
+<LI> In <A HREF="" onClick="hideshow('proofenglish');return false;">LLM English</A>
+     <SPAN ID='proofenglish' style="display:none">
+     <EM>
+The proof first establishes that (true ⊕ false) = true, using the true ⊕ false axiom. It then establishes that ((true ⊕ false) ⊕ false) = true, again applying the true ⊕ false axiom. Next, it establishes that (((true ⊕ false) ⊕ false) ⊕ true) = false, using the true ⊕ true axiom. Finally, applying the false ⊕ false axiom proves that ((((true ⊕ false) ⊕ false) ⊕ true) ⊕ false) = false.
+     </EM>
+     </SPAN>
+</UL>
+
+<P>
+<HR><!-- -------------------------------------------------------------------------------------- -->
+</BODY>
+</HTML>

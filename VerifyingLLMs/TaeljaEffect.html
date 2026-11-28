@@ -1,7 +1,8 @@
 <HTML>
 <HEAD>
-<TITLE>The Taelja Effect</TITLE>
+<TITLE>The Tälja Effect</TITLE>
 <LINK REL="icon" HREF="Z.png" type="image/png">
+<META CHARSET="UTF-8">
 <SCRIPT type="text/javascript">
   function hideshow(obj) {
       var elem = document.getElementById(obj);
@@ -31,6 +32,8 @@
   images[1].src = 'RefutationTree.png';
   images[2]     = new Image();
   images[2].src = 'ProofTree.png';
+  images[3]     = new Image();
+  images[3].src = 'LydiaMagician.png';
 
   function putImage (index) {
       document.images['image'].src = images[index].src;
@@ -40,7 +43,7 @@
 <BODY>
 <HR><!-- -------------------------------------------------------------------------------------- -->
 <CENTER>
-<H1> The Taelja Effect </H1>
+<H1> The Tälja Effect </H1>
 </CENTER>
 
 <A HREF="" onClick="putImage(0);return false;">
@@ -75,9 +78,9 @@
 
 <H3>The Proof</H3>
 <UL>
-<LI> After <A HREF="" onClick="hideshow('taelja');return false;">Taelja</A>
+<LI> After <A HREF="" onClick="hideshow('tälja');return false;">Tälja</A>
      - <A HREF="" onClick="putImage(2);return false;">Proof DAG</A>
-     <SPAN ID='taelja' style="display:none">
+     <SPAN ID='tälja' style="display:none">
 <PRE>
 cnf(false_xor_false,axiom,
     ( ~ value(X2,falsity)
@@ -137,7 +140,7 @@ fof(goal_1,theorem,
      </SPAN>
 </UL>
 
-<H3>The Magic</H3>
+<H3>The <A HREF="" onClick="putImage(3);return false;">Tälja Magic</A></H3>
 
 <P>
 <HR><!-- -------------------------------------------------------------------------------------- -->
