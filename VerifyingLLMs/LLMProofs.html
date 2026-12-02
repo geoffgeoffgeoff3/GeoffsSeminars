@@ -31,7 +31,7 @@
   images[1]     = new Image();
   images[1].src = 'ERefutation.png';
   images[2]     = new Image();
-  images[2].src = 'TäljarizedProof.png';
+  images[2].src = 'TaeljarizedProof.png';
   images[3]     = new Image();
   images[3].src = 'LLMProof.png';
 
@@ -285,12 +285,17 @@ fof(evaluate_expression,theorem,
 <LI> The <A HREF="" onClick="hideshow('prompt');return false;">Prompt</A>
      <SPAN ID='prompt' style="display:none">
 <PRE>
-Starting with the axioms below, reason forwards in FOF form to reach the conjecture below. 
+Starting with the axioms below, reason forwards in FOF form to reach the conjecture below.
+Do not use a proof-by-contradiction; you must reason forwards from the axioms to the proved theorem.
 Each step must be a logical consequence of its parents. 
 Use the TPTP format for derivations described at https://pands.tptp.org/derivations. 
-Give the proof without Skolemization. 
-The inference names can be anything. 
-It cannot be one step directly from the axioms to the conclusion.
+Give the derivation without Skolemization. 
+The inference names can be anything - do not woory about them being informal.
+The final derived formula must have the role "theorem".
+It cannot be one step directly from the axioms to the theorem. 
+Do not list unused axioms in the derivation. 
+When the derivation is complete, write out the derivation formulae.
+After writing the derivation formulae, translate the derivation into one paragraph of natural English text.
 <A HREF="" onClick="hideshow('problem');return false;">what's below</A>
 </PRE>
 <LI> The <A HREF="" onClick="hide('llmproofverified');hideshow('llmproof');return false;">Proof</A>
@@ -298,7 +303,6 @@ It cannot be one step directly from the axioms to the conclusion.
      - <A HREF="" onClick="hide('llmproof');hideshow('llmproofverified');return false;">Verified</A>
      <SPAN ID='llmproof' style="display:none">
 <PRE>
-%---- Axioms
 fof(true_is_true,axiom,
     value(truth,truth) ).
 
@@ -317,97 +321,36 @@ fof(true_xor_false,axiom,
       | ~ value(Y,falsity)
       | value(xor(X,Y),truth) ) ).
 
-fof(false_xor_true,axiom,
-    ! [X,Y] :
-      ( ~ value(X,falsity)
-      | ~ value(Y,truth)
-      | value(xor(X,Y),truth) ) ).
-
-fof(false_xor_false,axiom,
-    ! [X,Y] :
-      ( ~ value(X,falsity)
-      | ~ value(Y,falsity)
-      | value(xor(X,Y),falsity) ) ).
-
-%---- Step 1: xor(truth,falsity) = truth
-fof(rule1,plain,
-    ( ~ value(truth,truth)
-    | ~ value(falsity,falsity)
-    | value(xor(truth,falsity),truth) ),
-    inference(forall_instantiation,[status(thm)],[true_xor_false]) ).
-
-fof(step1a,plain,
-    ( ~ value(falsity,falsity)
-    | value(xor(truth,falsity),truth) ),
-    inference(resolution,[status(thm)],[rule1,true_is_true]) ).
-
 fof(step1,plain,
     value(xor(truth,falsity),truth),
-    inference(resolution,[status(thm)],[step1a,false_is_false]) ).
-
-%---- Step 2: xor(xor(truth,falsity),falsity) = truth
-fof(rule2,plain,
-    ( ~ value(xor(truth,falsity),truth)
-    | ~ value(falsity,falsity)
-    | value(xor(xor(truth,falsity),falsity),truth) ),
-    inference(forall_instantiation,[status(thm)],[true_xor_false]) ).
-
-fof(step2a,plain,
-    ( ~ value(falsity,falsity)
-    | value(xor(xor(truth,falsity),falsity),truth) ),
-    inference(resolution,[status(thm)],[rule2,step1]) ).
+    inference(xor_true_false,[status(thm)],[true_is_true,false_is_false,true_xor_false]) ).
 
 fof(step2,plain,
     value(xor(xor(truth,falsity),falsity),truth),
-    inference(resolution,[status(thm)],[step2a,false_is_false]) ).
-
-%---- Step 3: xor(xor(xor(truth,falsity),falsity),truth) = falsity
-fof(rule3,plain,
-    ( ~ value(xor(xor(truth,falsity),falsity),truth)
-    | ~ value(truth,truth)
-    | value(xor(xor(xor(truth,falsity),falsity),truth),falsity) ),
-    inference(forall_instantiation,[status(thm)],[true_xor_true]) ).
-
-fof(step3a,plain,
-    ( ~ value(truth,truth)
-    | value(xor(xor(xor(truth,falsity),falsity),truth),falsity) ),
-    inference(resolution,[status(thm)],[rule3,step2]) ).
+    inference(xor_true_false,[status(thm)],[step1,false_is_false,true_xor_false]) ).
 
 fof(step3,plain,
     value(xor(xor(xor(truth,falsity),falsity),truth),falsity),
-    inference(resolution,[status(thm)],[step3a,true_is_true]) ).
-
-%---- Step 4: xor(xor(xor(xor(truth,falsity),falsity),truth),falsity) = truth
-fof(rule4,plain,
-    ( ~ value(xor(xor(xor(truth,falsity),falsity),truth),falsity)
-    | ~ value(falsity,falsity)
-    | value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),falsity) ),
-    inference(forall_instantiation,[status(thm)],[false_xor_false]) ).
-
-fof(step4a,plain,
-    ( ~ value(falsity,falsity)
-    | value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),falsity) ),
-    inference(resolution,[status(thm)],[rule4,step3]) ).
+    inference(xor_true_true,[status(thm)],[step2,true_is_true,true_xor_true]) ).
 
 fof(step4,plain,
     value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),falsity),
-    inference(resolution,[status(thm)],[step4a,false_is_false]) ).
+    inference(xor_false_false,[status(thm)],[step3,false_is_false,false_xor_false]) ).
 
-%---- Step 5: Existential generalisation
-fof(evaluate_expression,conjecture,
+fof(evaluate_expression,theorem,
     ? [Value] : value(xor(xor(xor(xor(truth,falsity),falsity),truth),falsity),Value),
-    inference(existential_generalization,[status(thm)],[step4]) ).
+    inference(existential_introduction,[status(thm)],[step4]) ).
 </PRE>
      </SPAN>
      <SPAN ID='llmproofverified' style="display:none">
 <PRE>
 Run in plain GDV mode
-Running: /home/tptp/ServiceTools/GDV -T  -t 30 -r  /tmp/WTh2OKH4ul/SOT_e6jw4e
- NOTICE: Checking the syntax of the derivation file /tmp/WTh2OKH4ul/SOT_e6jw4e
- RESULT: SOT_e6jw4e - BNFParser---0.0 says Success - CPU = 0.00
-SUCCESS: Syntax of the derivation file /tmp/WTh2OKH4ul/SOT_e6jw4e is good
- NOTICE: Reading the derivation file /tmp/WTh2OKH4ul/SOT_e6jw4e
-SUCCESS: Parsed the derivation file /tmp/WTh2OKH4ul/SOT_e6jw4e
+Running: /home/tptp/ServiceTools/GDV -T  -t 30 -r  /tmp/c2jAE_VpdF/SOT_pSHZqC
+ NOTICE: Checking the syntax of the derivation file /tmp/c2jAE_VpdF/SOT_pSHZqC
+ RESULT: SOT_pSHZqC - BNFParser---0.0 says Success - CPU = 0.00
+SUCCESS: Syntax of the derivation file /tmp/c2jAE_VpdF/SOT_pSHZqC is good
+ NOTICE: Reading the derivation file /tmp/c2jAE_VpdF/SOT_pSHZqC
+SUCCESS: Parsed the derivation file /tmp/c2jAE_VpdF/SOT_pSHZqC
  NOTICE: Starting verification processes
 SUCCESS: Leaf axiom(_like) formulae are satisfiable
 SUCCESS: Generated trusted ASked formulae
@@ -416,38 +359,22 @@ SUCCESS: Derivation has unique formula names
 SUCCESS: All derived formulae have parents and inference information
 WARNING: No problem file, new symbol verification is incomplete
 SUCCESS: All new_symbols are really new
-WARNING: Took the first (not false) root 'false_xor_true' as the single derivation root
+WARNING: Took the first (not false) root 'evaluate_expression' as the single derivation root
 SUCCESS: Derivation is acyclic
 SUCCESS: Assumptions are propagated
 SUCCESS: Assumptions are discharged
- NOTICE: Took the conjecture evaluate_expression as the proved formula
+ NOTICE: Took the derivation root evaluate_expression as the proved formula
 WARNING: No problem provided, cannot do full leaf verification
 SUCCESS: Leaves are verified
- RESULT: rule1_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'rule1' is a thm of 'true_xor_false' 
- RESULT: step1a_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'step1a' is a thm of 'rule1 true_is_true' 
- RESULT: step1_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'step1' is a thm of 'step1a false_is_false' 
- RESULT: rule2_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'rule2' is a thm of 'true_xor_false' 
- RESULT: step2a_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'step2a' is a thm of 'rule2 step1' 
- RESULT: step2_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'step2' is a thm of 'step2a false_is_false' 
- RESULT: rule3_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'rule3' is a thm of 'true_xor_true' 
- RESULT: step3a_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'step3a' is a thm of 'rule3 step2' 
- RESULT: step3_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'step3' is a thm of 'step3a true_is_true' 
- RESULT: rule4_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'rule4' is a thm of 'false_xor_false' 
- RESULT: step4a_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'step4a' is a thm of 'rule4 step3' 
- RESULT: step4_thm - E---3.5.1 says Theorem - CPU = 0.00
-SUCCESS: 'step4' is a thm of 'step4a false_is_false' 
- RESULT: evaluate_expression_thm - E---3.5.1 says Theorem - CPU = 0.00
+ RESULT: step1_thm - E---3.5.14 says Theorem - CPU = 0.00
+SUCCESS: 'step1' is a thm of 'true_is_true false_is_false true_xor_false' 
+ RESULT: step2_thm - E---3.5.14 says Theorem - CPU = 0.00
+SUCCESS: 'step2' is a thm of 'step1 false_is_false true_xor_false' 
+ RESULT: step3_thm - E---3.5.14 says Theorem - CPU = 0.00
+SUCCESS: 'step3' is a thm of 'step2 true_is_true true_xor_true' 
+ RESULT: step4_thm - E---3.5.14 says Theorem - CPU = 0.00
+SUCCESS: 'step4' is a thm of 'step3 false_is_false false_xor_false' 
+ RESULT: evaluate_expression_thm - E---3.5.14 says Theorem - CPU = 0.00
 SUCCESS: 'evaluate_expression' is a thm of 'step4' 
 SUCCESS: Derived formulae are verified
 SUCCESS: Verified
@@ -457,8 +384,16 @@ SUCCESS: Verified
 <LI> In <A HREF="" onClick="hideshow('proofenglish');return false;">LLM English</A>
      <SPAN ID='proofenglish' style="display:none">
      <EM>
-The proof first establishes that (true ⊕ false) = true, using the true ⊕ false axiom. It then establishes that ((true ⊕ false) ⊕ false) = true, again applying the true ⊕ false axiom. Next, it establishes that (((true ⊕ false) ⊕ false) ⊕ true) = false, using the true ⊕ true axiom. Finally, applying the false ⊕ false axiom proves that ((((true ⊕ false) ⊕ false) ⊕ true) ⊕ false) = false.
+The XOR of truth and falsity is truth, because XOR produces truth when its operands have different values. Applying XOR again with falsity leaves the result as truth. Applying XOR with truth produces falsity, because both operands are true. Finally, XOR-ing that falsity with another falsity produces falsity, because both operands have the same value. Thus, the complete expression evaluates to falsity, establishing that there exists a value, namely falsity, for which the expression has that value.
      </EM>
+     </SPAN>
+<LI> The <A HREF="" onClick="hideshow('thetruth');return false;">truth</A> ...
+     <SPAN ID='thetruth' style="display:none">
+     <UL>
+     <LI> The first LLM proof failed verification
+     <LI> Passed back the verifier's error message to the LLM
+     <LI> The LLM admitted fault, and produced the corrected proof
+     </UL>
      </SPAN>
 </UL>
 
